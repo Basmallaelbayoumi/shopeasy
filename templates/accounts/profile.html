@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}My Profile — ShopEasy{% endblock %}
+{% block content %}
+<div class="card form-box">
+    <h1>My Profile</h1>
+    <p><strong>Email:</strong> {{ user.email }}</p>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        <button type="submit" class="btn">Save changes</button>
+    </form>
+</div>
+{% endblock %}

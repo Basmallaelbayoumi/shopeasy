@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+{% block title %}{% if selected_category %}{{ selected_category.name }}{% else %}Shop{% endif %} — ShopEasy{% endblock %}
+{% block content %}
+<h1>{% if selected_category %}{{ selected_category.name }}{% else %}All Products{% endif %}</h1>
+
+<form class="filter-bar" method="get">
+    <input type="text" name="q" placeholder="Search by name…" value="{{ query }}">
+
+    <select name="category">
+        <option value="">All categories</option>
+        {% for cat in categories %}
+            <option value="{{ cat.slug }}" {% if selected_category.slug == cat.slug %}selected{% endif %}>{{ cat.name }}</option>
+        {% endfor %}
+    </select>
+
+    <input type="number" step="0.01" name="min_price" placeholder="Min price" value="{{ min_price }}">
+    <input type="number" step="0.01" name="max_price" placeholder="Max price" value="{{ max_price }}">
+
+    <select name="sort">
+        <option value="">Sort by…</option>
+        <option value="price_asc" {% if sort == "price_asc" %}selected{% endif %}>Price: Low to High</option>
+        <option value="price_desc" {% if sort == "price_desc" %}selected{% endif %}>Price: High to Low</option>
+        <option value="name_asc" {% if sort == "name_asc" %}selected{% endif %}>Name: A-Z</option>
+        <option value="name_desc" {% if sort == "name_desc" %}selected{% endif %}>Name: Z-A</option>
+    </select>
+
+    <button type="submit">Apply</button>
+    <a class="clear-filters" href="{% url 'catalog:product_list' %}">Clear filters</a>
+</form>
+
+{% if price_error %}
+    <p class="field-error">{{ price_error }}</p>
+{% endif %}
+
+{% if no_results %}
+    <div class="no-results">
+        <h2>No products match your search.</h2>
+        <p>Try adjusting your search term, category, or price range.</p>
+    </div>
+{% else %}
+    <div class="product-grid">
+        {% for product in products %}
+            <div class="product-card">
+                <a href="{{ product.get_absolute_url }}">
+                    {% if product.image %}
+                        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+                    {% else %}
+                        <div class="product-thumb-placeholder">No image</div>
+                    {% endif %}
+                </a>
+                <div class="product-card-body">
+                    <span class="category-tag">{{ product.category.name }}</span>
+                    <h3><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+                    <span class="price">${{ product.price }}</span>
+                    {% if product.in_stock %}
+                        <span class="stock-badge in">In stock ({{ product.stock }})</span>
+                    {% else %}
+                        <span class="stock-badge out">Out of stock</span>
+                    {% endif %}
+                    <a href="{{ product.get_absolute_url }}" class="btn">View details</a>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% endif %}
+{% endblock %}

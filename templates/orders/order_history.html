@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}My Orders — ShopEasy{% endblock %}
+{% block content %}
+<h1>My Orders</h1>
+
+{% if orders %}
+    {% for order in orders %}
+        <div class="order-list-item">
+            <div>
+                <strong>Order #{{ order.short_number }}</strong>
+                <span class="status-badge">{{ order.get_status_display }}</span>
+                <div style="color:var(--muted); font-size:0.9rem;">{{ order.created_at|date:"M d, Y H:i" }} &middot; {{ order.items.count }} item{{ order.items.count|pluralize }}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:16px;">
+                <span class="cart-total">${{ order.total_price }}</span>
+                <a href="{% url 'orders:order_detail' order.id %}" class="btn btn-outline">View details</a>
+            </div>
+        </div>
+    {% endfor %}
+{% else %}
+    <div class="no-results">
+        <h2>You haven't placed any orders yet.</h2>
+        <p><a href="{% url 'catalog:product_list' %}">Start shopping</a></p>
+    </div>
+{% endif %}
+{% endblock %}

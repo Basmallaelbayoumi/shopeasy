@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+{% block title %}Your Cart — ShopEasy{% endblock %}
+{% block content %}
+<h1>Your Cart</h1>
+
+{% if cart|length == 0 %}
+    <div class="no-results">
+        <h2>Your cart is empty.</h2>
+        <p><a href="{% url 'catalog:product_list' %}">Continue shopping</a></p>
+    </div>
+{% else %}
+    <div class="card">
+        <table class="cart-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Price</th>
+                    <th>Quantity</th>
+                    <th>Subtotal</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for item in cart %}
+                    <tr>
+                        <td><a href="{{ item.product.get_absolute_url }}">{{ item.product.name }}</a></td>
+                        <td>${{ item.product.price }}</td>
+                        <td>
+                            <div class="qty-controls">
+                                <form action="{% url 'cart:cart_decrease' item.product.id %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" aria-label="Decrease quantity">&minus;</button>
+                                </form>
+                                <span>{{ item.quantity }}</span>
+                                <form action="{% url 'cart:cart_increase' item.product.id %}" method="post">
+                                    {% csrf_token %}
+                                    <button type="submit" aria-label="Increase quantity" {% if item.quantity >= item.product.stock %}disabled{% endif %}>+</button>
+                                </form>
+                            </div>
+                        </td>
+                        <td>${{ item.subtotal }}</td>
+                        <td>
+                            <form action="{% url 'cart:cart_remove' item.product.id %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="link-button" style="color:#b3261e;">Remove</button>
+                            </form>
+                        </td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        <div class="cart-summary">
+            <form action="{% url 'cart:cart_clear' %}" method="post">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary">Clear cart</button>
+            </form>
+            <span class="cart-total">Total: ${{ cart.get_total_price }}</span>
+            <a href="{% url 'orders:checkout' %}" class="btn">Proceed to Checkout</a>
+        </div>
+    </div>
+{% endif %}
+{% endblock %}

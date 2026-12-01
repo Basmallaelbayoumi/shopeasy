@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Login — ShopEasy{% endblock %}
+{% block content %}
+<div class="card form-box">
+    <h1>Log in</h1>
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% for field in form %}
+            <div class="form-group">
+                <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+                {{ field }}
+                {% for error in field.errors %}
+                    <div class="field-error">{{ error }}</div>
+                {% endfor %}
+            </div>
+        {% endfor %}
+        {% if form.non_field_errors %}
+            <div class="field-error">{{ form.non_field_errors }}</div>
+        {% endif %}
+        <input type="hidden" name="next" value="{{ next }}">
+        <button type="submit" class="btn">Log in</button>
+    </form>
+    <p>No account yet? <a href="{% url 'accounts:register' %}">Register here</a></p>
+</div>
+{% endblock %}
